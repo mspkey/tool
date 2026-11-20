@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strconv"
 	"strings"
@@ -149,11 +150,20 @@ func fetchIplist(IP string) (*iplistCache, error) {
 }
 
 // iplistCachePath 本地服务器列表缓存文件路径
-// Windows 下为 %LOCALAPPDATA%\.MspTool\ServerList.dat
+// Windows 下为 C:\ProgramData\.MspTool\ServerList.dat，Linux 下为 ~/.MspTool/ServerList.dat
 func iplistCachePath() string {
-	base, err := os.UserCacheDir()
-	if err != nil || base == "" {
-		base = os.Getenv("APPDATA")
+	var base string
+	switch runtime.GOOS {
+	case "windows":
+		base = `C:\ProgramData`
+	case "linux":
+		base, _ = os.UserHomeDir()
+	default:
+		var err error
+		base, err = os.UserCacheDir()
+		if err != nil || base == "" {
+			base = os.Getenv("APPDATA")
+		}
 	}
 	if base == "" {
 		if exe, exeErr := os.Executable(); exeErr == nil {
