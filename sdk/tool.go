@@ -56,7 +56,7 @@ func resolveHost(host string) ([]string, error) {
 // loadBalancing 负载均衡
 // 如果传入的不是 LockHost，直接返回原 IP。
 // 如果是 LockHost，依次尝试:
-//  1. pro.msplock.vip:443 和 pro.msplock.vip:8820
+//  1. pro.msplock.vip:443 和 pro.msplock.vip:7880
 //  2. v1 ~ v7.msplock.vip:8820（DNS 解析后逐个 ping）
 // 找到第一个可用的即返回。
 func loadBalancing(IP string) (string, error) {
@@ -66,7 +66,7 @@ func loadBalancing(IP string) (string, error) {
 	}
 
 	// 第一梯队：pro.msplock.vip 两个端口
-	proHosts := []string{"pro.msplock.vip:443", "pro.msplock.vip:8820"}
+	proHosts := []string{"pro.msplock.vip:443", "pro.msplock.vip:7880"}
 	for _, h := range proHosts {
 		if err := pingServer(h); err == nil {
 			return h, nil
